@@ -1,3 +1,6 @@
+## [v3.0.0] - 2026-12-18
+-New html!, coolmathfullscreen no popups! 
+
 ## [v2.2.0] - 2026-12-18
 Cool math add- 
 
