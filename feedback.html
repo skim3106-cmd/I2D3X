@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I2D3X - Report Bugs & Features</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .feedback-card {
+      width: 500px;
+      max-width: 92%;
+      background-color: #18181b;
+      border: 1px solid #2e2e32;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-btn {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+      background-color: #121212;
+      color: #a1a1aa;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .type-btn.active-bug {
+      background-color: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .type-btn.active-feature {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d4d4d8;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background-color: #121212;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    textarea {
+      height: 130px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #dc2626;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .submit-btn.feature-mode {
+      background-color: #2563eb;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.9;
+    }
+
+    #status-msg {
+      font-size: 14px;
+      text-align: center;
+      color: #a1a1aa;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar-container"></div>
+
+  <div class="main-content">
+    <h1>🛠️ Bugs & Feature Requests</h1>
+
+    <div class="feedback-card">
+      <div class="type-toggle">
+        <button id="btn-bug" class="type-btn active-bug" onclick="setType('bug')">🐛 Report a Bug</button>
+        <button id="btn-feature" class="type-btn" onclick="setType('feature')">✨ Feature Request</button>
+      </div>
+
+      <div class="field-group">
+        <label id="title-label" for="report-title">Bug Summary</label>
+        <input type="text" id="report-title" placeholder="e.g., Fullscreen button overlaps menu" />
+      </div>
+
+      <div class="field-group">
+        <label id="details-label" for="report-details">Steps to Reproduce / Details</label>
+        <textarea id="report-details" placeholder="Describe what happened and what you expected..."></textarea>
+      </div>
+
+      <button id="submit-btn" class="submit-btn" onclick="submitReport()">Submit Bug Report</button>
+      <div id="status-msg"></div>
+    </div>
+  </div>
+
+  <script src="sidebar.js"></script>
+  <script>
+    const WORKER_URL = "https://github-bridge.skim3106.workers.dev/";
+    let currentType = "bug";
+
+    function setType(type) {
+      currentType = type;
+      const btnBug = document.getElementById("btn-bug");
+      const btnFeature = document.getElementById("btn-feature");
+      const titleLabel = document.getElementById("title-label");
+      const titleInput = document.getElementById("report-title");
+      const detailsLabel = document.getElementById("details-label");
+      const detailsInput = document.getElementById("report-details");
+      const submitBtn = document.getElementById("submit-btn");
+
+      if (type === "bug") {
+        btnBug.className = "type-btn active-bug";
+        btnFeature.className = "type-btn";
+        titleLabel.textContent = "Bug Summary";
+        titleInput.placeholder = "e.g., Fullscreen button overlaps menu";
+        detailsLabel.textContent = "Steps to Reproduce / Details";
+        detailsInput.placeholder = "Describe what happened and what you expected...";
+        submitBtn.textContent = "Submit Bug Report";
+        submitBtn.className = "submit-btn";
+      } else {
+        btnBug.className = "type-btn";
+        btnFeature.className = "type-btn active-feature";
+        titleLabel.textContent = "Feature Title";
+        titleInput.placeholder = "e.g., Add dark/light theme switcher";
+        detailsLabel.textContent = "Feature Description";
+        detailsInput.placeholder = "Explain how this feature should work...";
+        submitBtn.textContent = "Submit Feature Request";
+        submitBtn.className = "submit-btn feature-mode";
+      }
+    }
+
+    async function submitReport() {
+      const titleEl = document.getElementById("report-title");
+      const detailsEl = document.getElementById("report-details");
+      const statusEl = document.getElementById("status-msg");
+
+      const title = titleEl.value.trim();
+      const details = detailsEl.value.trim();
+
+      if (!title || !details) {
+        statusEl.textContent = "⚠️ Please fill in both the title and details.";
+        return;
+      }
+
+      statusEl.textContent = "⏳ Sending to GitHub...";
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: currentType, title, details }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          titleEl.value = "";
+          detailsEl.value = "";
+          statusEl.textContent = `✅ Saved to ${data.file} in GitHub!`;
+        } else {
+          statusEl.textContent = `❌ Error: ${data.error || "Could not save report."}`;
+        }
+      } catch (err) {
+        statusEl.textContent = "❌ Network error connecting to Worker.";
+      }
+    }
+  </script>
+</body>
+</html>

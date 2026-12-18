@@ -1,3 +1,6 @@
+## [v4.0.0] - 2026-12-18
+New Bug + Feachers page- 
+
 ## [v3.0.0] - 2026-12-18
 -New html!, coolmathfullscreen no popups! 
 
