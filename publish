@@ -1,0 +1,83 @@
+#!/bin/bash
+
+# Exit immediately if a command exits with a non-zero status
+set -e
+
+# --- CONFIGURATION ---
+VERSION_FILE="VERSION"
+CHANGELOG_FILE="CHANGELOG.md"
+TARGET_BRANCH="gh-pages" # Change to "main" if your GitHub Pages builds from main
+
+# Ensure VERSION file exists
+if [ ! -f "$VERSION_FILE" ]; then
+    echo "0.0.0" > "$VERSION_FILE"
+fi
+
+# Read current version and split into array
+CURRENT_VERSION=$(cat "$VERSION_FILE" | tr -d '[:space:]')
+IFS='.' read -r -a V_PARTS <<< "$CURRENT_VERSION"
+MAJOR=${V_PARTS[0]:-0}
+MINOR=${V_PARTS[1]:-0}
+PATCH=${V_PARTS[2]:-0}
+
+echo "Current version: v$CURRENT_VERSION"
+echo "Select update type:"
+echo "  1) Patch (bug fixes)        -> v$MAJOR.$MINOR.$((PATCH + 1))"
+echo "  2) Minor (new features)     -> v$MAJOR.$((MINOR + 1)).0"
+echo "  3) Major (breaking changes) -> v$((MAJOR + 1)).0.0"
+read -p "Enter choice [1-3]: " CHOICE
+
+case $CHOICE in
+    1) PATCH=$((PATCH + 1)) ;;
+    2) MINOR=$((MINOR + 1)); PATCH=0 ;;
+    3) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+    *) echo "Invalid choice. Exiting."; exit 1 ;;
+esac
+
+NEW_VERSION="$MAJOR.$MINOR.$PATCH"
+echo "Bumping version to v$NEW_VERSION..."
+
+# --- EDIT UPDATE LOG ---
+TEMP_LOG=$(mktemp)
+cat <<EOF > "$TEMP_LOG"
+## [v$NEW_VERSION] - $(date +%Y-%m-%d)
+- 
+
+# Write your update log above. Lines starting with '#' will be ignored.
+EOF
+
+# Open default editor (falls back to nano, then vi)
+EDITOR_CMD="${EDITOR:-$(command -v nano || command -v vi)}"
+$EDITOR_CMD "$TEMP_LOG"
+
+# Strip comments and empty trailing lines
+CLEAN_LOG=$(grep -v '^#' "$TEMP_LOG" | sed '/^[[:space:]]*$/d')
+rm "$TEMP_LOG"
+
+if [ -z "$CLEAN_LOG" ]; then
+    echo "Update log is empty. Aborting deployment."
+    exit 1
+fi
+
+# Prepend new entry to CHANGELOG.md
+if [ -f "$CHANGELOG_FILE" ]; then
+    EXISTING_LOG=$(cat "$CHANGELOG_FILE")
+    printf "%s\n\n%s\n" "$CLEAN_LOG" "$EXISTING_LOG" > "$CHANGELOG_FILE"
+else
+    printf "%s\n" "$CLEAN_LOG" > "$CHANGELOG_FILE"
+fi
+
+# Save new version
+echo "$NEW_VERSION" > "$VERSION_FILE"
+
+# --- GIT COMMIT, TAG & PUSH ---
+echo "Committing and deploying to GitHub Pages ($TARGET_BRANCH)..."
+git add .
+git commit -m "Release v$NEW_VERSION" -m "$CLEAN_LOG"
+git tag -a "v$NEW_VERSION" -m "Version $NEW_VERSION"
+
+# Push code and tags
+git push origin "$TARGET_BRANCH"
+git push origin "v$NEW_VERSION"
+
+echo "✅ Successfully published v$NEW_VERSION to GitHub Pages!"
