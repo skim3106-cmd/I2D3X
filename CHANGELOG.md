@@ -1,3 +1,6 @@
+## [v2.0.0] - 2026-12-18
+minenet 
+
 ## [v1.0.1] - 2026-12-18
 fix termaal ./publish- 
 

@@ -9,7 +9,7 @@ CHANGELOG_FILE="CHANGELOG.md"
 TARGET_BRANCH="main"
 GITHUB_USER="skim3106-cmd"
 GITHUB_REPO="I2D3X"
-WORKFLOW_FILE="pages-build-deployment"
+WORKFLOW_NAME="pages-build-deployment"
 
 # Ensure we are inside a git repository
 if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
@@ -102,38 +102,88 @@ git tag -a "v$NEW_VERSION" -m "Version $NEW_VERSION"
 git push origin "HEAD:$TARGET_BRANCH"
 git push origin "v$NEW_VERSION"
 
-echo "✅ Successfully pushed v$NEW_VERSION to $TARGET_BRANCH!"
-echo ""
-echo "⏳ Checking GitHub Pages workflow runs for $GITHUB_USER/$GITHUB_REPO..."
-sleep 3 # Brief pause so GitHub registers the new push
+COMMIT_SHA=$(git rev-parse HEAD)
+echo "✅ Successfully pushed v$NEW_VERSION ($COMMIT_SHA) to $TARGET_BRANCH!"
+echo "⏳ Waiting for GitHub Pages deployment to start and finish..."
+sleep 4
 
-# Fetch and display the last 3 workflow runs in the terminal
-if command -v gh > /dev/null 2>&1; then
-    gh run list --repo "$GITHUB_USER/$GITHUB_REPO" --workflow "$WORKFLOW_FILE" --branch "$TARGET_BRANCH" --limit 3
-else
-    API_URL="https://github.com"
-    curl -s "$API_URL" | python3 -c '
-import sys, json
+# --- LIVE TERMINAL DEPLOYMENT WATCHER ---
+API_URL="https://github.com"
+
+while true; do
+    RESPONSE=$(curl -s -H "Accept: application/vnd.github+json" "$API_URL")
+
+    # Parse JSON, display the latest 3 runs for pages-build-deployment, and check status of our new commit
+    EXIT_CODE=0
+    OUTPUT=$(COMMIT_SHA="$COMMIT_SHA" WORKFLOW_NAME="$WORKFLOW_NAME" python3 -c '
+import os, sys, json
+
+target_sha = os.environ["COMMIT_SHA"]
+target_wf = os.environ["WORKFLOW_NAME"]
+
 try:
     data = json.load(sys.stdin)
-    runs = data.get("workflow_runs", [])
-    if not runs:
-        print("No workflow runs found.")
-    for r in runs:
-        num = r.get("run_number")
-        status = r.get("status")
-        conclusion = r.get("conclusion")
-        actor = r.get("actor", {}).get("login", "unknown")
-        branch = r.get("head_branch")
-        created = r.get("created_at")
-        if status != "completed":
-            state = f"🟡 {status}"
-        elif conclusion == "success":
-            state = "🟢 completed successfully"
-        else:
-            state = f"🔴 {conclusion}"
-        print(f"pages-build-deployment #{num}: {state} | by {actor} ({branch}) | {created}")
 except Exception as e:
-    print("Could not fetch workflow status:", e)
-'
-fi
+    print(f"Error parsing GitHub API response: {e}")
+    sys.exit(2)
+
+all_runs = [r for r in data.get("workflow_runs", []) if r.get("name") == target_wf]
+
+if not all_runs:
+    print("Waiting for workflow runs to appear...")
+    sys.exit(1)
+
+print("----------------------------------------------------------------------")
+print(f"Latest {min(3, len(all_runs))} workflow runs ({target_wf}):")
+print("----------------------------------------------------------------------")
+
+for r in all_runs[:3]:
+    num = r.get("run_number")
+    status = r.get("status")
+    conclusion = r.get("conclusion")
+    actor = r.get("actor", {}).get("login", "unknown")
+    branch = r.get("head_branch")
+    created = r.get("created_at")
+
+    if status != "completed":
+        state = f"🟡 {status}..."
+    elif conclusion == "success":
+        state = "🟢 completed successfully"
+    else:
+        state = f"🔴 {conclusion}"
+
+    print(f"pages-build-deployment #{num}: {state} | by {actor} | {branch} | {created}")
+
+print("----------------------------------------------------------------------")
+
+# Match the run triggered by the commit we just pushed
+matching = [r for r in all_runs if r.get("head_sha") == target_sha]
+if not matching:
+    print("⏳ Waiting for GitHub to register the new workflow run...")
+    sys.exit(1)
+
+latest = matching[0]
+if latest.get("status") != "completed":
+    print(f"⏳ Run #{latest.get(\"run_number\")} is currently {latest.get(\"status\")}... refreshing in 5s")
+    sys.exit(1)
+elif latest.get("conclusion") == "success":
+    print(f"🎉 Run #{latest.get(\"run_number\")} completed successfully! Live at: https://github.io")
+    sys.exit(0)
+else:
+    print(f"❌ Run #{latest.get(\"run_number\")} finished with status: {latest.get(\"conclusion\")}")
+    sys.exit(2)
+' <<< "$RESPONSE") || EXIT_CODE=$?
+
+    clear
+    echo "🚀 Deploying I2D3X v$NEW_VERSION to $TARGET_BRANCH..."
+    echo "$OUTPUT"
+
+    if [ "$EXIT_CODE" -eq 0 ]; then
+        break
+    elif [ "$EXIT_CODE" -eq 2 ]; then
+        exit 1
+    fi
+
+    sleep 5
+done
+
