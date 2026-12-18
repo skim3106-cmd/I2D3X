@@ -3,107 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>I2D3X - Report Bugs & Features</title>
+  <title>I2D3X - Bugs & Features</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .feedback-card {
-      width: 500px;
-      max-width: 92%;
+    .feedback-wrapper {
+      width: 850px;
+      max-width: 94%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 15px;
+      padding-bottom: 50px;
+    }
+
+    .panel-card {
       background-color: #18181b;
       border: 1px solid #2e2e32;
       border-radius: 14px;
-      padding: 24px;
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      padding: 22px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .type-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .type-btn {
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #3f3f46;
-      background-color: #121212;
-      color: #a1a1aa;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .type-btn.active-bug {
-      background-color: #dc2626;
-      border-color: #ef4444;
-      color: #ffffff;
-    }
-
-    .type-btn.active-feature {
-      background-color: #2563eb;
-      border-color: #3b82f6;
-      color: #ffffff;
-    }
-
-    .field-group {
+    .panel-header {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #ffffff;
+    }
+
+    .link-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ext-link-btn {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-    }
-
-    .field-group label {
+      padding: 8px 14px;
+      background-color: #27272a;
+      color: #60a5fa;
+      text-decoration: none;
       font-size: 13px;
-      font-weight: 600;
-      color: #d4d4d8;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+      transition: background 0.2s ease;
     }
 
-    input[type="text"],
-    textarea {
+    .ext-link-btn:hover {
+      background-color: #3f3f46;
+    }
+
+    /* Embedded Google Form */
+    .form-frame {
       width: 100%;
+      height: 540px;
+      border: none;
+      border-radius: 10px;
+      background-color: #ffffff;
+    }
+
+    /* Search Bar for Checking Existing Bugs */
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
       background-color: #121212;
       color: #ffffff;
       border: 1px solid #3f3f46;
       border-radius: 8px;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 15px;
-    }
-
-    textarea {
-      height: 130px;
-      resize: vertical;
-    }
-
-    .submit-btn {
-      padding: 13px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-      background-color: #dc2626;
-      cursor: pointer;
-      transition: opacity 0.2s ease;
-    }
-
-    .submit-btn.feature-mode {
-      background-color: #2563eb;
-    }
-
-    .submit-btn:hover {
-      opacity: 0.9;
-    }
-
-    #status-msg {
       font-size: 14px;
-      text-align: center;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+
+    /* Reported Bugs & Features Table */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid #2e2e32;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #222226;
       color: #a1a1aa;
-      min-height: 20px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid #2e2e32;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #27272a;
+      color: #e4e4e7;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #202024;
+    }
+
+    .badge-bug {
+      display: inline-block;
+      padding: 3px 8px;
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .badge-feature {
+      display: inline-block;
+      padding: 3px 8px;
+      background-color: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: #a1a1aa;
+      text-align: center;
+      padding: 16px;
     }
   </style>
 </head>
@@ -112,100 +159,166 @@
   <div id="sidebar-container"></div>
 
   <div class="main-content">
-    <h1>🛠️ Bugs & Feature Requests</h1>
+    <h1>🛠️ Bugs & Features</h1>
 
-    <div class="feedback-card">
-      <div class="type-toggle">
-        <button id="btn-bug" class="type-btn active-bug" onclick="setType('bug')">🐛 Report a Bug</button>
-        <button id="btn-feature" class="type-btn" onclick="setType('feature')">✨ Feature Request</button>
+    <div class="feedback-wrapper">
+
+      <!-- 1. Live Searchable List of Already Reported Bugs & Features -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>📋 Already Reported Bugs & Features</h2>
+          <div class="link-buttons">
+            <a class="ext-link-btn" href="https://docs.google.com/spreadsheets/d/1XUnTPJuGvWY6cgL0_t0paNotcTiW6XGwys0g70HKfC4/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
+              📊 Open Google Sheet
+            </a>
+            <button class="ext-link-btn" style="cursor: pointer;" onclick="loadReports()">
+              🔄 Refresh List
+            </button>
+          </div>
+        </div>
+
+        <input 
+          type="text" 
+          id="search-box" 
+          class="search-input" 
+          placeholder="🔍 Search existing bugs or features before submitting..." 
+          onkeyup="filterTable()" 
+        />
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 150px;">Date</th>
+                <th style="width: 110px;">Type</th>
+                <th>Bug / Feature Report</th>
+              </tr>
+            </thead>
+            <tbody id="reports-body">
+              <tr>
+                <td colspan="3" class="status-note">⏳ Loading reported bugs & features...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="field-group">
-        <label id="title-label" for="report-title">Bug Summary</label>
-        <input type="text" id="report-title" placeholder="e.g., Fullscreen button overlaps menu" />
+      <!-- 2. Google Form Submission Box -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>📝 Submit a New Bug or Feature</h2>
+          <div class="link-buttons">
+            <a class="ext-link-btn" href="https://forms.gle/U4H7ndEk8waLEoWV9" target="_blank" rel="noopener noreferrer">
+              🔗 Open Form in New Tab
+            </a>
+          </div>
+        </div>
+
+        <iframe 
+          class="form-frame"
+          src="https://forms.gle/U4H7ndEk8waLEoWV9" 
+          title="Bugs And Features Form">
+          Loading form…
+        </iframe>
       </div>
 
-      <div class="field-group">
-        <label id="details-label" for="report-details">Steps to Reproduce / Details</label>
-        <textarea id="report-details" placeholder="Describe what happened and what you expected..."></textarea>
-      </div>
-
-      <button id="submit-btn" class="submit-btn" onclick="submitReport()">Submit Bug Report</button>
-      <div id="status-msg"></div>
     </div>
   </div>
 
   <script src="sidebar.js"></script>
   <script>
-    const WORKER_URL = "https://github-bridge.skim3106.workers.dev/";
-    let currentType = "bug";
+    const SHEET_ID = "1XUnTPJuGvWY6cgL0_t0paNotcTiW6XGwys0g70HKfC4";
+    const GVIZ_URL = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json`;
 
-    function setType(type) {
-      currentType = type;
-      const btnBug = document.getElementById("btn-bug");
-      const btnFeature = document.getElementById("btn-feature");
-      const titleLabel = document.getElementById("title-label");
-      const titleInput = document.getElementById("report-title");
-      const detailsLabel = document.getElementById("details-label");
-      const detailsInput = document.getElementById("report-details");
-      const submitBtn = document.getElementById("submit-btn");
+    let allRows = [];
 
-      if (type === "bug") {
-        btnBug.className = "type-btn active-bug";
-        btnFeature.className = "type-btn";
-        titleLabel.textContent = "Bug Summary";
-        titleInput.placeholder = "e.g., Fullscreen button overlaps menu";
-        detailsLabel.textContent = "Steps to Reproduce / Details";
-        detailsInput.placeholder = "Describe what happened and what you expected...";
-        submitBtn.textContent = "Submit Bug Report";
-        submitBtn.className = "submit-btn";
-      } else {
-        btnBug.className = "type-btn";
-        btnFeature.className = "type-btn active-feature";
-        titleLabel.textContent = "Feature Title";
-        titleInput.placeholder = "e.g., Add dark/light theme switcher";
-        detailsLabel.textContent = "Feature Description";
-        detailsInput.placeholder = "Explain how this feature should work...";
-        submitBtn.textContent = "Submit Feature Request";
-        submitBtn.className = "submit-btn feature-mode";
+    async function loadReports() {
+      const tbody = document.getElementById("reports-body");
+      tbody.innerHTML = `<tr><td colspan="3" class="status-note">⏳ Loading reported bugs & features...</td></tr>`;
+
+      try {
+        const res = await fetch(GVIZ_URL);
+        const text = await res.text();
+        // Google wraps gviz JSON inside google.visualization.Query.setResponse(...)
+        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+        const data = JSON.parse(jsonStr);
+
+        const rows = data.table.rows || [];
+        allRows = [];
+
+        rows.forEach(row => {
+          const cells = row.c || [];
+          const timestamp = cells[0] && cells[0].f ? cells[0].f : (cells[0] && cells[0].v ? String(cells[0].v) : "");
+          const bugText = cells[1] && cells[1].v ? String(cells[1].v).trim() : "";
+          const featureText = cells[2] && cells[2].v ? String(cells[2].v).trim() : "";
+
+          // Skip header row if Google includes it in rows
+          if (bugText.toLowerCase() === "bug" && featureText.toLowerCase() === "feature") return;
+
+          if (bugText) {
+            allRows.push({ date: timestamp, type: "bug", text: bugText });
+          }
+          if (featureText) {
+            allRows.push({ date: timestamp, type: "feature", text: featureText });
+          }
+        });
+
+        // Show newest reports first
+        allRows.reverse();
+        renderRows(allRows);
+      } catch (err) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="status-note">
+              ⚠️ Could not load sheet automatically. Make sure the Google Sheet is set to <strong>"Anyone with the link can view"</strong>, or click <strong>Open Google Sheet</strong> above.
+            </td>
+          </tr>`;
       }
     }
 
-    async function submitReport() {
-      const titleEl = document.getElementById("report-title");
-      const detailsEl = document.getElementById("report-details");
-      const statusEl = document.getElementById("status-msg");
+    function renderRows(rowsToRender) {
+      const tbody = document.getElementById("reports-body");
 
-      const title = titleEl.value.trim();
-      const details = detailsEl.value.trim();
-
-      if (!title || !details) {
-        statusEl.textContent = "⚠️ Please fill in both the title and details.";
+      if (rowsToRender.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="status-note">No matching bugs or features found yet!</td></tr>`;
         return;
       }
 
-      statusEl.textContent = "⏳ Sending to GitHub...";
+      tbody.innerHTML = rowsToRender.map(item => {
+        const badge = item.type === "bug"
+          ? `<span class="badge-bug">🐛 Bug</span>`
+          : `<span class="badge-feature">✨ Feature</span>`;
 
-      try {
-        const res = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: currentType, title, details }),
-        });
-
-        const data = await res.json();
-
-        if (res.ok && data.success) {
-          titleEl.value = "";
-          detailsEl.value = "";
-          statusEl.textContent = `✅ Saved to ${data.file} in GitHub!`;
-        } else {
-          statusEl.textContent = `❌ Error: ${data.error || "Could not save report."}`;
-        }
-      } catch (err) {
-        statusEl.textContent = "❌ Network error connecting to Worker.";
-      }
+        return `
+          <tr>
+            <td style="color: #a1a1aa; font-size: 12px;">${escapeHtml(item.date)}</td>
+            <td>${badge}</td>
+            <td>${escapeHtml(item.text)}</td>
+          </tr>
+        `;
+      }).join("");
     }
+
+    function filterTable() {
+      const query = document.getElementById("search-box").value.toLowerCase();
+      const filtered = allRows.filter(item =>
+        item.text.toLowerCase().includes(query) ||
+        item.type.toLowerCase().includes(query) ||
+        item.date.toLowerCase().includes(query)
+      );
+      renderRows(filtered);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Load immediately when page opens
+    loadReports();
   </script>
 </body>
 </html>
